@@ -423,7 +423,7 @@ export function Settings() {
         </summary>
         <div className="stack">
           <p className="muted small">
-            A Ready card is solved by its Best line or an Also wins line. Also wins earns full Honey when Stockfish rates it
+            A finished puzzle is solved by its Best line or an Also wins line. Also wins earns full Honey when Stockfish rates it
             above +4.00 and within 2.00 of the Best line, otherwise half. A winning move you didn't write down (above
             +4.00) earns half. A miss or a hint earns none and brings the card back sooner, on the same review ladder as
             openings.

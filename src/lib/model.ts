@@ -122,7 +122,11 @@ export interface Course {
 
 // ---------- Tactics (Stings) ----------
 
-/** Inbox = just a screenshot; In progress = position set; Ready = has a best line and is drilled. */
+/**
+ * inbox = "Stored positions to complete": the position is saved (read from the screenshot), nothing more yet.
+ * progress = "Make puzzle": you are building the solution by hand.
+ * ready = "Finished puzzles": has a best line and is trained.
+ */
 export type StingStatus = 'inbox' | 'progress' | 'ready';
 
 export type SourceKind = 'mine' | 'online' | 'otb' | 'video' | 'book';
@@ -138,6 +142,26 @@ export interface StingSource {
   url?: string;
   /** Free notes, e.g. "Round 5" or the video title. */
   note?: string;
+  /** Players' ratings, actual or estimated, on the FIDE classical scale. */
+  whiteRating?: number;
+  blackRating?: number;
+}
+
+/** What the app read from the screenshot, kept until you confirm the position. */
+export interface StingReading {
+  /** The board's corners in the original screenshot (top-left, top-right, bottom-right, bottom-left). */
+  quad: [number, number][];
+  /** Size of the original screenshot the corners refer to. */
+  width: number;
+  height: number;
+  /** Squares it was least sure about (like "e4"). */
+  unsure: string[];
+  /** Side to move came from a highlighted last move (otherwise it's a guess). */
+  turnFromHighlight: boolean;
+  /** 0..1, how sure it was that it found the board. */
+  found: number;
+  /** Part of the board was outside the screenshot. */
+  cutOff?: boolean;
 }
 
 export interface Sting {
@@ -149,6 +173,16 @@ export interface Sting {
   shotId?: string;
   /** The screenshot has been cut down to just the board (the rest is not kept). */
   cropped?: boolean;
+  /** The whole original screenshot, kept until you confirm the position (then removed to save space). */
+  fullShotId?: string;
+  /** What was read automatically; cleared once you confirm or fix the position. */
+  reading?: StingReading;
+  /** You checked the position against the screenshot. */
+  confirmed?: boolean;
+  /** Was the solution found in the game? */
+  foundInGame?: 'yes' | 'no';
+  /** Your preliminary difficulty rating for the puzzle (FIDE classical scale). */
+  rating?: number;
   /** Board shown from this side (defaults to the side to move). */
   orientation?: 'white' | 'black';
   fen?: string;

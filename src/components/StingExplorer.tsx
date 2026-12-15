@@ -164,15 +164,15 @@ export function StingExplorer({ card }: { card: Sting }) {
       <div className="ready-box">
         {card.status === 'ready' ? (
           <>
-            <p className="good-text center"><b>Ready</b>: this card is in your drills.</p>
-            <button type="button" className="wide" onClick={() => void db.stings.update(card.id, { status: 'progress', updatedAt: Date.now() })}>Move back to In progress</button>
+            <p className="good-text center"><b>Finished</b>: this puzzle is in your training.</p>
+            <button type="button" className="wide" onClick={() => void db.stings.update(card.id, { status: 'progress', updatedAt: Date.now() })}>Move back to Make puzzle</button>
           </>
         ) : (
           <>
             {problems.map((p) => <p key={p} className="muted small">{p}</p>)}
             <button type="button" className="primary wide" disabled={problems.length > 0}
               onClick={() => void db.stings.update(card.id, { root, status: 'ready', updatedAt: Date.now() })}>
-              Mark Ready
+              Mark finished
             </button>
           </>
         )}

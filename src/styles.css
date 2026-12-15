@@ -455,8 +455,22 @@ details.section:not([open]) > summary::before { content: '▸'; }
 .list-tools .link-btn { font-size: 14px; }
 .shot-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .shot-grid li { position: relative; }
+.shot-badge { position: absolute; top: 6px; left: 6px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; color: #fff; pointer-events: none; }
+.shot-badge.check { background: #c27c0e; }
+.shot-badge.todo { background: #8a4fbf; }
+.list-title { font-size: 15px; font-weight: 600; margin: 14px 0 8px; }
+/* Confirm a read position: the screenshot with the board's outline, and the board read from it. */
+.found-pic { position: relative; width: 100%; border-radius: 12px; overflow: hidden; background: var(--line); }
+.found-pic img { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; }
+.found-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.found-pic polygon { fill: rgba(255, 0, 170, 0.08); stroke: #ff00aa; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.found-pic line { stroke: rgba(255, 0, 170, 0.55); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.read-board { max-width: 420px; margin: 0 auto; }
+.read-note { font-size: 14px; }
+.read-note.warn { color: #b25e00; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .shot-card { padding: 0; border-radius: 10px; overflow: hidden; width: 100%; display: flex; flex-direction: column; min-height: 0; }
-.shot-thumb, .shot-card .shot-empty { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; background: var(--line); }
+.shot-thumb, .shot-card .shot-empty { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--line); }
 .shot-title { font-size: 12px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .shot-delete {
   position: absolute; top: 4px; right: 4px; min-height: 0; width: 30px; height: 30px; padding: 0; border-radius: 50%;

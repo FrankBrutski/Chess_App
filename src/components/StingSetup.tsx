@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../lib/db';
 import { readShot, readingNote } from '../lib/readShot';
-import type { Sting, SourceKind, StingSource } from '../lib/model';
+import type { Sting, StingSource } from '../lib/model';
 import { PositionSetup, START_FEN, setupFenOf } from './PositionSetup';
 import { ShotImage } from './ShotImage';
 import { movesFromText, normalizeFen, playMoves, type PlayedPosition } from '../lib/positions';
 import { moveNumber } from '../lib/tree';
-import { savePosition, SOURCE_KINDS, TIME_CONTROLS } from '../lib/stings';
+import { savePosition } from '../lib/stings';
+import { getEngineOn, setEngineOn } from '../lib/prefs';
+import { EnginePanel } from './EnginePanel';
 
 /** Set up a card's position next to its board crop, plus optional title and source. */
 export function StingSetup({ card, onSaved }: { card: Sting; onSaved: () => void }) {
@@ -23,6 +25,10 @@ export function StingSetup({ card, onSaved }: { card: Sting; onSaved: () => void
   const [saving, setSaving] = useState(false);
 
   const [reading, setReading] = useState(false);
+  const [engineOn, setEngineOnState] = useState(getEngineOn());
+  const [turnNote, setTurnNote] = useState<string | undefined>(
+    card.reading && card.fen ? (card.reading.turnFromHighlight ? 'Side to move comes from the highlighted last move.' : 'Side to move is a guess.') : undefined,
+  );
 
   /** Fill the board from the screenshot (on the phone, no network). */
   const readPicture = async () => {
@@ -38,6 +44,7 @@ export function StingSetup({ card, onSaved }: { card: Sting; onSaved: () => void
       setTurn(r.turn);
       setOrientation(r.orientation);
       setMsg(readingNote(r));
+      setTurnNote(undefined);
     } catch {
       setMsg("Couldn't read that picture. Set the position by hand.");
     } finally {
@@ -53,6 +60,7 @@ export function StingSetup({ card, onSaved }: { card: Sting; onSaved: () => void
   const fen = setupFenOf(board, turn);
   const checked = useMemo(() => normalizeFen(fen), [fen]);
   const setSrc = (patch: Partial<StingSource>) => setSource((s) => ({ ...s, ...patch }));
+  void setSource;
 
   const loadGame = () => {
     const text = pasted.trim();
@@ -90,11 +98,11 @@ export function StingSetup({ card, onSaved }: { card: Sting; onSaved: () => void
     setOrientation(t === 'b' ? 'black' : 'white');
   };
 
-  const save = async () => {
+  const save = async (toPuzzle = false) => {
     if ('error' in checked) return setMsg(checked.error);
     setSaving(true);
     const clean = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v !== '')) as StingSource;
-    await savePosition(card.id, checked.fen, { title: title.trim() || undefined, source: clean, orientation });
+    await savePosition(card.id, checked.fen, { title: title.trim() || undefined, source: clean, orientation }, toPuzzle);
     setSaving(false);
     onSaved();
   };
@@ -120,10 +128,18 @@ export function StingSetup({ card, onSaved }: { card: Sting; onSaved: () => void
         turn={turn}
         orientation={orientation}
         onBoard={setBoard}
-        onTurn={(t) => { setTurn(t); }}
+        onTurn={(t) => { setTurn(t); setTurnNote(undefined); }}
         onOrientation={setOrientation}
         onError={setMsg}
+        extra={
+          <button type="button" className={engineOn ? 'on' : undefined} aria-pressed={engineOn}
+            onClick={() => { setEngineOn(!engineOn); setEngineOnState(!engineOn); }}>
+            Engine
+          </button>
+        }
       />
+      {turnNote && <p className="muted small">{turnNote}</p>}
+      {engineOn && 'fen' in checked && <EnginePanel fen={checked.fen} paused={false} />}
 
       <details className="source-box">
         <summary>Paste a FEN or a game</summary>
@@ -150,43 +166,20 @@ export function StingSetup({ card, onSaved }: { card: Sting; onSaved: () => void
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Knight fork wins the queen" />
       </label>
 
-      <details className="source-box" open={!!card.source?.kind}>
-        <summary>Source (optional)</summary>
-        <div className="stack">
-          <div className="chips" role="radiogroup" aria-label="Where it's from">
-            {SOURCE_KINDS.map((k) => (
-              <button key={k.id} type="button" role="radio" aria-checked={source.kind === k.id}
-                className={`chip${source.kind === k.id ? ' on' : ''}`}
-                onClick={() => setSrc({ kind: source.kind === k.id ? undefined : (k.id as SourceKind) })}>
-                {k.label}
-              </button>
-            ))}
-          </div>
-          <div className="chips" role="radiogroup" aria-label="Time control">
-            {TIME_CONTROLS.map((t) => (
-              <button key={t} type="button" role="radio" aria-checked={source.timeControl === t}
-                className={`chip${source.timeControl === t ? ' on' : ''}`}
-                onClick={() => setSrc({ timeControl: source.timeControl === t ? undefined : t })}>
-                {t}
-              </button>
-            ))}
-          </div>
-          <div className="row">
-            <label className="field"><span>White</span><input value={source.white ?? ''} onChange={(e) => setSrc({ white: e.target.value })} /></label>
-            <label className="field"><span>Black</span><input value={source.black ?? ''} onChange={(e) => setSrc({ black: e.target.value })} /></label>
-          </div>
-          <div className="row">
-            <label className="field"><span>Platform</span><input value={source.platform ?? ''} onChange={(e) => setSrc({ platform: e.target.value })} placeholder="Lichess, Chess.com…" /></label>
-            <label className="field"><span>Date</span><input type="date" value={source.date ?? ''} onChange={(e) => setSrc({ date: e.target.value })} /></label>
-          </div>
-          <label className="field"><span>Event, video or book</span><input value={source.event ?? ''} onChange={(e) => setSrc({ event: e.target.value })} /></label>
-          <label className="field"><span>Notes</span><input value={source.note ?? ''} onChange={(e) => setSrc({ note: e.target.value })} /></label>
+      {card.status === 'inbox' ? (
+        <div className="row">
+          <button type="button" className="wide" disabled={saving || 'error' in checked} onClick={() => void save()}>
+            {saving ? 'Saving…' : 'Save position'}
+          </button>
+          <button type="button" className="primary wide" disabled={saving || 'error' in checked} onClick={() => void save(true)}>
+            Save and make puzzle
+          </button>
         </div>
-      </details>
-
-      <button type="button" className="primary wide" disabled={saving || 'error' in checked} onClick={() => void save()}>
-        {saving ? 'Saving…' : card.status === 'inbox' ? 'Save position' : 'Save changes'}
-      </button>
+      ) : (
+        <button type="button" className="primary wide" disabled={saving || 'error' in checked} onClick={() => void save()}>
+          {saving ? 'Saving…' : 'Save changes'}
+        </button>
+      )}
     </div>
   );
 }
