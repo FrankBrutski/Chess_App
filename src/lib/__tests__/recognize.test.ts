@@ -49,6 +49,25 @@ describe('square features', () => {
   });
 });
 
+describe('square background', () => {
+  it('ignores a strip of dark frame along two sides when it knows the board colour', () => {
+    const img = board({ 0: 20 }); // a dark disc on the light top-left corner square
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      if (x < 6 || y < 6) img.data.set([30, 30, 30, 255], (y * SIDE + x) * 4);
+    }
+    const light = [240, 217, 181];
+    const plain = squareFeatures(img, 0, 0);
+    const hinted = squareFeatures(img, 0, 0, light);
+    const d = (a: readonly number[]) => Math.hypot(a[0] - light[0], a[1] - light[1], a[2] - light[2]);
+    expect(d(hinted.bg)).toBeLessThan(5);
+    expect(d(hinted.bg)).toBeLessThan(d(plain.bg));
+    // the frame strips never reach the middle, so the piece is only the disc
+    const area = hinted.feat[3 * 16 * 16];
+    expect(area).toBeGreaterThan(0.2);
+    expect(area).toBeLessThan(0.45);
+  });
+});
+
 describe('readBoard', () => {
   it('keeps one king per side and turns the board for Black at the bottom', () => {
     // A fake network that calls every square with a shape a white king, and every empty square empty.

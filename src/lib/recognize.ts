@@ -28,7 +28,11 @@ const median = (a: number[]) => {
 export interface SquareInfo { feat: Float32Array; bg: [number, number, number] }
 
 /** Features of one square (row 0 = top of the picture, col 0 = left). `img` must be SIDE×SIDE. */
-export function squareFeatures(img: Rgba, row: number, col: number): SquareInfo {
+/**
+ * `hint` is the usual colour of this square's parity on this board. When the four sides of the square disagree
+ * (a strip of the board's frame or a neighbour shows along one or two sides), the side closest to it is the background.
+ */
+export function squareFeatures(img: Rgba, row: number, col: number, hint?: readonly number[]): SquareInfo {
   const { data, width } = img;
   const x0 = col * S;
   const y0 = row * S;
@@ -37,13 +41,27 @@ export function squareFeatures(img: Rgba, row: number, col: number): SquareInfo 
   const rs: number[] = [];
   const gs: number[] = [];
   const bs: number[] = [];
+  const side: number[][][] = [[[], [], []], [[], [], []], [[], [], []], [[], [], []]]; // top, bottom, left, right
   for (let t = 1; t < S - 1; t++) {
-    for (const [x, y] of [[t, 1], [t, 2], [t, S - 2], [t, S - 3], [1, t], [2, t], [S - 2, t], [S - 3, t]]) {
-      const i = px(x, y);
+    const ring = [[t, 1], [t, 2], [t, S - 2], [t, S - 3], [1, t], [2, t], [S - 2, t], [S - 3, t]];
+    for (let j = 0; j < ring.length; j++) {
+      const i = px(ring[j][0], ring[j][1]);
       rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+      const sd = side[j >> 1];
+      sd[0].push(data[i]); sd[1].push(data[i + 1]); sd[2].push(data[i + 2]);
     }
   }
-  const bg: [number, number, number] = [median(rs), median(gs), median(bs)];
+  let bg: [number, number, number] = [median(rs), median(gs), median(bs)];
+  if (hint) {
+    const meds = side.map((sd) => [median(sd[0]), median(sd[1]), median(sd[2])]);
+    const d = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    let spread = 0;
+    for (const a of meds) for (const b of meds) spread = Math.max(spread, d(a, b));
+    if (spread > 30) {
+      const best = meds.reduce((a, b) => (d(a, hint) <= d(b, hint) ? a : b));
+      if (d(best, hint) + 10 < d(bg, hint)) bg = [best[0], best[1], best[2]];
+    }
+  }
   const N = S * S;
   const lum = new Float32Array(N);
   const near = new Uint8Array(N); // looks like the background
@@ -277,6 +295,17 @@ export function readBoard(img: Rgba, model: Model): Reading {
       bgs.push(bg);
       probs.push(predict(model, feat));
     }
+  }
+  // Second look at squares whose sides disagree (the board's frame along an edge square, say), now that the
+  // usual light and dark colours of this board are known.
+  const parityMed = [0, 1].map((par) => {
+    const own = bgs.filter((_, i) => (((i >> 3) + (i & 7)) & 1) === par);
+    return [0, 1, 2].map((ch) => median(own.map((b) => b[ch])));
+  });
+  for (let i = 0; i < 64; i++) {
+    const hint = parityMed[((i >> 3) + (i & 7)) & 1];
+    const again = squareFeatures(img, i >> 3, i & 7, hint);
+    if (again.bg.some((v, ch) => v !== bgs[i][ch])) { bgs[i] = again.bg; probs[i] = predict(model, again.feat); }
   }
   const labels: PieceChar[] = probs.map((p) => CLASSES[argmax(p)]);
 
