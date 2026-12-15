@@ -143,9 +143,35 @@ function randomPosition() {
         for (let k = 0; k < nB; k++) { const i = Math.floor(X() * 64); const x = border + (i & 7) * sq + sq * (0.72 + X() * 0.2), y = border + (i >> 3) * sq + sq * (0.0 + X() * 0.15);
           g.fillStyle = ['#e58f2a', '#ca3431', '#26c2a3', '#5c8bb0', '#81b64c', '#f7c631'][Math.floor(X() * 6)]; g.beginPath(); g.arc(x, y, sq * 0.17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `bold ${Math.round(sq * 0.22)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['?', '??', '!!', '✓', '✕', '!'][Math.floor(X() * 6)], x, y); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
       }
+      // social video apps: a column of white outline icons with counts down one edge, a caption, an avatar
+      if (X() < 0.25) {
+        const right = X() < 0.75; const xc = right ? W - sq * (0.25 + X() * 0.5) : sq * (0.25 + X() * 0.5);
+        const ic = sq * (0.3 + X() * 0.3); let yy = W * (0.1 + X() * 0.3);
+        g.lineWidth = Math.max(1.5, ic * (0.1 + X() * 0.1)); g.strokeStyle = 'rgba(255,255,255,0.95)'; g.fillStyle = 'rgba(255,255,255,0.95)';
+        g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 3;
+        for (let k = 0; k < 5 && yy < W; k++) {
+          const kind = Math.floor(X() * 5); g.beginPath();
+          if (kind === 0) { g.moveTo(xc, yy + ic * 0.8); g.bezierCurveTo(xc - ic * 1.2, yy, xc - ic * 0.4, yy - ic * 0.8, xc, yy - ic * 0.2); g.bezierCurveTo(xc + ic * 0.4, yy - ic * 0.8, xc + ic * 1.2, yy, xc, yy + ic * 0.8); }
+          else if (kind === 1) g.arc(xc, yy, ic * 0.7, 0, 7);
+          else if (kind === 2) { g.moveTo(xc - ic * 0.7, yy - ic * 0.3); g.lineTo(xc + ic * 0.5, yy - ic * 0.3); g.moveTo(xc + ic * 0.7, yy + ic * 0.3); g.lineTo(xc - ic * 0.5, yy + ic * 0.3); }
+          else if (kind === 3) { g.moveTo(xc - ic * 0.7, yy); g.lineTo(xc + ic * 0.7, yy - ic * 0.6); g.lineTo(xc + ic * 0.1, yy + ic * 0.7); g.closePath(); }
+          else { g.moveTo(xc - ic * 0.5, yy - ic * 0.7); g.lineTo(xc + ic * 0.5, yy - ic * 0.7); g.lineTo(xc + ic * 0.5, yy + ic * 0.7); g.lineTo(xc, yy + ic * 0.3); g.lineTo(xc - ic * 0.5, yy + ic * 0.7); g.closePath(); }
+          g.stroke();
+          if (X() < 0.7) { g.font = `${Math.round(ic * 0.7)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(Math.floor(X() * 3000)).replace(/(\d)(\d{3})$/, '$1,$2'), xc, yy + ic * 1.1); }
+          yy += ic * (2.6 + X() * 1.2);
+        }
+        g.shadowBlur = 0; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      }
+      if (X() < 0.15) {
+        const yb = W - sq * (0.2 + X() * 0.9); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 3; g.fillStyle = 'rgba(255,255,255,0.95)';
+        g.font = `${X() < 0.3 ? 'bold ' : ''}${Math.round(sq * (0.2 + X() * 0.25))}px sans-serif`;
+        if (X() < 0.6) { g.beginPath(); g.arc(sq * 0.4, yb, sq * 0.25, 0, 7); g.fillStyle = `hsl(${X() * 360},60%,55%)`; g.fill(); g.fillStyle = 'rgba(255,255,255,0.95)'; }
+        g.fillText(['chessclips', 'Follow', 'brilliant move!!', 'RD1', 'mate in 3', 'puzzle of the day'][Math.floor(X() * 6)], sq * 0.75, yb + sq * 0.08);
+        g.shadowBlur = 0;
+      }
       // video player: dimmed frame, translucent round buttons, a scrubber bar
       if (X() < 0.15) { g.fillStyle = `rgba(0,0,0,${0.15 + X() * 0.35})`; g.fillRect(0, 0, W, W); }
-      if (X() < 0.15) { const nb = 1 + Math.floor(X() * 2); for (let k = 0; k < nb; k++) { const cx2 = X() * W, cy2 = X() * W, rr = sq * (0.5 + X() * 0.9); g.fillStyle = `rgba(230,230,230,${0.25 + X() * 0.35})`; g.beginPath(); g.arc(cx2, cy2, rr, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(cx2 - rr * 0.25, cy2 - rr * 0.4, rr * 0.18, rr * 0.8); g.fillRect(cx2 + rr * 0.08, cy2 - rr * 0.4, rr * 0.18, rr * 0.8); } }
+      if (X() < 0.22) { const nb = 1 + Math.floor(X() * 2); for (let k = 0; k < nb; k++) { const cx2 = X() * W, cy2 = X() * W, rr = sq * (0.5 + X() * 0.9); g.fillStyle = `rgba(230,230,230,${0.25 + X() * 0.35})`; g.beginPath(); g.arc(cx2, cy2, rr, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.9)'; const icon = X(); if (icon < 0.4) { g.fillRect(cx2 - rr * 0.25, cy2 - rr * 0.4, rr * 0.18, rr * 0.8); g.fillRect(cx2 + rr * 0.08, cy2 - rr * 0.4, rr * 0.18, rr * 0.8); } else if (icon < 0.8) { g.beginPath(); g.moveTo(cx2 - rr * 0.25, cy2 - rr * 0.4); g.lineTo(cx2 + rr * 0.4, cy2); g.lineTo(cx2 - rr * 0.25, cy2 + rr * 0.4); g.closePath(); g.fill(); } else { g.lineWidth = rr * 0.08; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(cx2, cy2, rr * 0.45, -2.6, 2.2); g.stroke(); g.font = `${Math.round(rr * 0.45)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('10', cx2, cy2); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; } } }
       if (X() < 0.1) { const yb = X() * W; g.fillStyle = `rgba(200,200,200,${0.3 + X() * 0.4})`; g.fillRect(0, yb, W, sq * (0.3 + X() * 0.5)); }
       // photo of a screen: stripes (moire), colour cast, blur
       if (X() < 0.2) {

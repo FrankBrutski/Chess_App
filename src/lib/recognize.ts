@@ -68,6 +68,31 @@ export function squareFeatures(img: Rgba, row: number, col: number): SquareInfo 
     if (y > 0 && near[k - S] && !out[k - S]) { out[k - S] = 1; stack.push(k - S); }
     if (y < S - 1 && near[k + S] && !out[k + S]) { out[k + S] = 1; stack.push(k + S); }
   }
+  // Marks away from the middle (a coordinate letter in the corner, a badge dot, a strip of the board's frame
+  // when the grid sits a little off the edge) are not the piece: drop each blob that never reaches the middle.
+  const blob = new Int32Array(N).fill(-1);
+  const drop = new Uint8Array(N);
+  const lo = Math.floor(S * 0.25), hi = Math.ceil(S * 0.75);
+  for (let y0 = 2; y0 < S - 2; y0++) {
+    for (let x0 = 2; x0 < S - 2; x0++) {
+      const k0 = y0 * S + x0;
+      if (out[k0] || blob[k0] >= 0) continue;
+      const members: number[] = [k0];
+      blob[k0] = k0;
+      let mid = false;
+      for (let j = 0; j < members.length; j++) {
+        const k = members[j];
+        const x = k % S, y = (k / S) | 0;
+        if (x >= lo && x < hi && y >= lo && y < hi) mid = true;
+        for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+          if (nx < 2 || ny < 2 || nx >= S - 2 || ny >= S - 2) continue;
+          const n = ny * S + nx;
+          if (!out[n] && blob[n] < 0) { blob[n] = k0; members.push(n); }
+        }
+      }
+      if (!mid) for (const k of members) drop[k] = 1;
+    }
+  }
   // Ignore the 2-pixel frame (neighbour bleed, board borders) when measuring the piece.
   let area = 0, sl = 0, sl2 = 0, bright = 0;
   let minX = S, minY = S, maxX = -1, maxY = -1;
@@ -75,7 +100,7 @@ export function squareFeatures(img: Rgba, row: number, col: number): SquareInfo 
   for (let y = 2; y < S - 2; y++) {
     for (let x = 2; x < S - 2; x++) {
       const k = y * S + x;
-      if (out[k]) continue;
+      if (out[k] || drop[k]) continue;
       mask[k] = 1;
       area++;
       sl += lum[k]; sl2 += lum[k] * lum[k];

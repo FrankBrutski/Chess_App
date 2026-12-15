@@ -330,7 +330,7 @@ export function findGrid(lum: Float32Array, w: number, h: number, debug?: (s: st
   // A photo of a screen taken at an angle is a trapezoid, and the hill-climb from a square start can
   // stop on a grid that lines up with only some of the board's lines. Restart the best two from tilted shapes.
   found.sort((a, b) => b.s.total - a.s.total);
-  for (const f of found.slice(0, 2).filter((x) => x.s.lines < 60)) {
+  for (const f of found.slice(0, 2).filter((x) => x.s.lines < 80)) {
     for (const k of [0.06, -0.06, 0.12, -0.12]) {
       for (const e of [0, 1]) {
         const r = fit(keystone(f.q, e, k));
