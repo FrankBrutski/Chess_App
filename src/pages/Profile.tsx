@@ -63,7 +63,7 @@ export function Profile() {
       )}
       <h3 className="tier-head">Tactics</h3>
       <ul className="stat-rows">
-        <li><span>Stings ready to drill</span><span className="muted">{stings?.ready ?? 0}</span></li>
+        <li><span>Finished puzzles</span><span className="muted">{stings?.ready ?? 0}</span></li>
         <li><span>Stings learned</span><span className="muted">{stingsLearned ?? 0}</span></li>
       </ul>
     </div>

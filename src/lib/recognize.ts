@@ -196,6 +196,12 @@ export interface Reading {
   turnFromHighlight: boolean;
   /** Picture-order labels it read (row 0 = top). */
   labels: PieceChar[];
+  /**
+   * How much the picture looks like a board, 0..1: the share of squares whose background is closer
+   * to the usual colour of its own square colour than to the other one. A real board is near 1
+   * (a highlighted last move costs two squares); a photo or a page of text is far lower.
+   */
+  checker: number;
 }
 
 const FILES = 'abcdefgh';
@@ -294,6 +300,9 @@ export function readBoard(img: Rgba, model: Model): Reading {
     .map((b, i) => ({ i, d: Math.hypot(b[0] - base[parity(i)][0], b[1] - base[parity(i)][1], b[2] - base[parity(i)][2]) }))
     .filter((x) => x.d > 30)
     .map((x) => x.i);
+  const dist = (b: number[], m: number[]) => Math.hypot(b[0] - m[0], b[1] - m[1], b[2] - m[2]);
+  const apart = dist(base[0], base[1]);
+  const checker = apart < 12 ? 0 : bgs.filter((b, i) => dist(b, base[parity(i)]) < dist(b, base[1 - parity(i)])).length / 64;
   let turn: 'w' | 'b' = orientation === 'white' ? 'w' : 'b';
   let turnFromHighlight = false;
   if (lit.length === 2) {
@@ -321,6 +330,7 @@ export function readBoard(img: Rgba, model: Model): Reading {
     unsure: unsure.map((u) => u.sq),
     turnFromHighlight,
     labels,
+    checker,
   };
 }
 

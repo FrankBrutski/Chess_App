@@ -7,7 +7,7 @@ const svg = (d: ReactNode) => (
 /** Left to right; the most-used tab (Openings) sits under a right thumb. */
 const TABS = [
   { id: 'profile', label: 'Profile', path: '/profile', icon: svg(<><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>) },
-  { id: 'stings', label: 'Tactics', path: '/stings', icon: svg(<><path d="M12 3v3" /><path d="M7.5 8h9l-1.5 8.5L12 21l-3-4.5z" /></>) },
+  { id: 'stings', label: 'Puzzles', path: '/stings', icon: svg(<><path d="M12 3v3" /><path d="M7.5 8h9l-1.5 8.5L12 21l-3-4.5z" /></>) },
   { id: 'openings', label: 'Openings', path: '/', icon: svg(<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" />) },
   {
     id: 'settings', label: 'Settings', path: '/settings',

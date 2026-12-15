@@ -55,7 +55,7 @@ export function StingDrill() {
       {plan.length === 0 ? (
         <div className="empty">
           <p>Nothing to drill right now.</p>
-          <p className="muted">Ready cards come back when they're due. Mark more cards Ready to add new ones.</p>
+          <p className="muted">Finished puzzles come back when they're due. Mark more puzzles finished to add new ones.</p>
           <button type="button" onClick={() => navigate('/stings')}>Back to Stings</button>
         </div>
       ) : !card ? (
